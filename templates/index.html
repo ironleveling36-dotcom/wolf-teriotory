@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>BulbPanel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#050a08;--card:#0c1c16;--card2:#0a1612;--line:rgba(34,197,94,.22);--green:#22c55e;--green2:#16a34a;--text:#e8fff4;--muted:#7aab90;--dim:#4a7a62;--amber:#fbbf24;--red:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;padding-bottom:76px}
+header{position:sticky;top:0;z-index:20;background:rgba(5,10,8,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.75rem 1rem;display:flex;align-items:center;gap:.6rem}
+header h1{font-size:1.05rem;font-weight:800}
+.badge{font-size:.65rem;padding:.15rem .45rem;border-radius:999px;background:rgba(34,197,94,.15);color:var(--green);font-weight:700}
+.spacer{flex:1}
+header button,header a{background:transparent;border:1px solid var(--line);color:var(--muted);padding:.35rem .65rem;border-radius:.55rem;font-size:.72rem;cursor:pointer;text-decoration:none}
+.wrap{max-width:820px;margin:0 auto;padding:1rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:.85rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:.85rem;padding:.7rem}
+.stat .n{font-size:1.2rem;font-weight:800;color:var(--green)}
+.stat .l{font-size:.65rem;color:var(--muted);margin-top:.1rem}
+.section-title{font-size:.7rem;font-weight:700;letter-spacing:.05em;color:var(--dim);text-transform:uppercase;margin:1rem 0 .5rem;display:flex;align-items:center;gap:.5rem}
+.section-title span{flex:1}
+.device{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.9rem 1rem;margin-bottom:.55rem}
+.device .num{font-size:1.15rem;font-weight:800;letter-spacing:.02em;word-break:break-all}
+.device .aid{font-size:.68rem;color:var(--dim);font-family:ui-monospace,monospace;margin-top:.2rem;word-break:break-all}
+.tags{display:flex;gap:.35rem;margin-top:.4rem;flex-wrap:wrap;align-items:center}
+.tag{font-size:.62rem;font-weight:700;padding:.12rem .4rem;border-radius:5px}
+.tag.on{background:rgba(34,197,94,.2);color:var(--green)}
+.tag.off{background:rgba(248,113,113,.15);color:var(--red)}
+.tag.muted{background:rgba(122,171,144,.12);color:var(--muted)}
+.btn{background:var(--green2);color:#04140c;border:0;border-radius:.55rem;padding:.35rem .65rem;font-weight:700;font-size:.7rem;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn.danger{background:rgba(248,113,113,.2);color:#fecaca;border:1px solid rgba(248,113,113,.35)}
+.btn-row{display:flex;gap:.35rem;margin-top:.55rem;flex-wrap:wrap}
+.live-item{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.8rem .9rem;margin-bottom:.5rem}
+.live-item .meta{font-size:.7rem;color:var(--dim)}
+.live-item .body{font-size:.86rem;line-height:1.4;margin-top:.3rem}
+.otp{display:inline-block;background:#fef08a;color:#422006;font-weight:800;padding:.05rem .3rem;border-radius:4px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,16,12,.97);border-top:1px solid var(--line);display:flex;justify-content:center;padding:.3rem;z-index:30}
+.nav button{flex:1;max-width:140px;background:transparent;border:0;color:var(--dim);padding:.55rem;font-size:.72rem;font-weight:600;cursor:pointer;border-radius:.7rem}
+.nav button.active{color:var(--green);background:rgba(34,197,94,.12)}
+.panel{display:none}.panel.active{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#0c1c16;border-radius:1.2rem 1.2rem 0 0;width:100%;max-width:820px;max-height:90vh;overflow:auto;padding:1rem 1rem 2rem;border:1px solid var(--line)}
+.errbox{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#fecaca;padding:.55rem .7rem;border-radius:.65rem;font-size:.75rem;margin-bottom:.55rem}
+input{width:100%;padding:.65rem .8rem;border-radius:.6rem;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:.88rem;margin-bottom:.45rem}
+.empty{text-align:center;color:var(--dim);padding:2rem 1rem;font-size:.88rem}
+.fb-chip{font-size:.72rem;padding:.4rem .6rem;background:var(--card2);border-radius:.5rem;border:1px solid var(--line);margin-bottom:.35rem}
+</style>
+</head>
+<body>
+<header>
+  <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#16a34a,#0055a5);display:flex;align-items:center;justify-content:center;font-size:.9rem">💡</div>
+  <h1>BulbPanel</h1>
+  <span class="badge" id="live-badge">5s LIVE</span>
+  <div class="spacer"></div>
+  <button type="button" onclick="refreshNow()">Refresh</button>
+  <button type="button" onclick="openSettings()">Firebase</button>
+  <a href="/logout">Logout</a>
+</header>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="n" id="st-online">0</div><div class="l">Online</div></div>
+    <div class="stat"><div class="n" id="st-total">0</div><div class="l">Devices</div></div>
+    <div class="stat"><div class="n" id="st-nums">0</div><div class="l">Numbers</div></div>
+    <div class="stat"><div class="n" id="st-msgs">0</div><div class="l">Live SMS</div></div>
+  </div>
+  <div id="errors"></div>
+  <div id="fb-status"></div>
+
+  <div id="panel-devices" class="panel active">
+    <div class="section-title">All devices · full numbers · Android ID<span></span></div>
+    <div id="device-list"></div>
+  </div>
+  <div id="panel-live" class="panel">
+    <div class="section-title">● Live messages (auto 5s)<span></span></div>
+    <div id="live-list"></div>
+  </div>
+</div>
+<nav class="nav">
+  <button type="button" class="active" data-tab="devices" onclick="tab('devices')">Devices</button>
+  <button type="button" data-tab="live" onclick="tab('live')">Live SMS</button>
+  <button type="button" onclick="openSettings()">Firebase</button>
+</nav>
+
+<div class="modal" id="msg-modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+      <div>
+        <h2 id="sheet-title" style="font-size:1rem">Messages</h2>
+        <div id="sheet-sub" style="font-size:.72rem;color:var(--muted)"></div>
+      </div>
+      <button class="btn ghost" type="button" onclick="closeModal()">Close</button>
+    </div>
+    <div id="sheet-msgs" style="margin-top:.75rem"></div>
+  </div>
+</div>
+
+<div class="modal" id="cfg-modal" onclick="if(event.target===this)closeCfg()">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <h2 style="font-size:1rem">Firebase sources</h2>
+      <button class="btn ghost" type="button" onclick="closeCfg()">Close</button>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:.6rem">
+      Numbers &amp; Android IDs shown in full (no masking). Secret stays on server.
+      Live checker + poll every 5s.
+    </p>
+    <input id="fb-url" placeholder="https://xxx-default-rtdb.firebaseio.com"/>
+    <input id="fb-secret" placeholder="Database secret (optional)"/>
+    <input id="fb-label" placeholder="Label (optional)"/>
+    <div style="display:flex;gap:.4rem;margin-bottom:.75rem">
+      <button class="btn" type="button" onclick="addFb()" style="flex:1">Add</button>
+      <button class="btn ghost" type="button" onclick="checkFb()" style="flex:1">Test live</button>
+    </div>
+    <div id="check-result"></div>
+    <div id="fb-list"></div>
+  </div>
+</div>
+
+<script>
+let STATE={devices:[],messages:[],errors:[],fb_status:[]};
+function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+function tab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const btn=document.querySelector('.nav button[data-tab="'+name+'"]');
+  if(btn) btn.classList.add('active');
+}
+function highlightOtp(body,otp){
+  let h=esc(body||'');
+  if(otp) h=h.replace(esc(otp),'<span class="otp">'+esc(otp)+'</span>');
+  return h;
+}
+function render(){
+  document.getElementById('st-online').textContent=STATE.online_count||0;
+  document.getElementById('st-total').textContent=STATE.total||0;
+  document.getElementById('st-msgs').textContent=(STATE.messages||[]).length;
+  let ncount=0;(STATE.devices||[]).forEach(d=>ncount+=(d.numbers||[]).length);
+  document.getElementById('st-nums').textContent=ncount;
+
+  const err=document.getElementById('errors');
+  err.innerHTML=(STATE.errors||[]).map(e=>'<div class="errbox">'+esc(e)+'</div>').join('');
+  const fs=document.getElementById('fb-status');
+  fs.innerHTML=(STATE.fb_status||[]).map(s=>{
+    const ok=s.ok?'OK':'FAIL';
+    const col=s.ok?'var(--green)':'var(--red)';
+    return `<div class="fb-chip"><b style="color:${col}">${ok}</b> ${esc(s.label||s.url)} · ${s.devices||0} devices ${s.error?('· '+esc(s.error)):''}</div>`;
+  }).join('');
+
+  const dl=document.getElementById('device-list');
+  const list=STATE.devices||[];
+  if(!list.length){dl.innerHTML='<div class="empty">No devices. Add Firebase URL in settings.</div>';}
+  else{
+    dl.innerHTML=list.map(d=>{
+      const nums=(d.numbers&&d.numbers.length)?d.numbers.map(n=>esc(n)).join('<br>'):'<span style="color:var(--muted)">No number in payload</span>';
+      const st=d.online?'<span class="tag on">ONLINE</span>':'<span class="tag off">OFFLINE</span>';
+      const lk=d.locked?'<span class="tag muted">locked-flag (still shown)</span>':'';
+      return `<div class="device">
+        <div class="num">${nums}</div>
+        <div class="aid">Android ID: ${esc(d.android_id||d.id)}</div>
+        <div class="tags">${st}${lk}<span class="tag muted">${esc(d.name||'')}</span>
+          ${d.battery?`<span class="tag muted">${esc(d.battery)}</span>`:''}</div>
+        <div class="btn-row">
+          <button class="btn" type="button" onclick='openDevice(${JSON.stringify(d.id)},${JSON.stringify(d.fb)},${JSON.stringify((d.numbers||[])[0]||d.name)})'>Messages</button>
+          <button class="btn ghost" type="button" onclick='copyText(${JSON.stringify((d.numbers_raw||[])[0]||d.id)})'>Copy</button>
+          <button class="btn danger" type="button" onclick='delDevice(${JSON.stringify(d.id)},${JSON.stringify(d.fb)})'>Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const ll=document.getElementById('live-list');
+  const msgs=STATE.messages||[];
+  if(!msgs.length){ll.innerHTML='<div class="empty">No live messages yet.</div>';}
+  else{
+    ll.innerHTML=msgs.map(m=>{
+      let body=highlightOtp(m.body,m.otp);
+      let otpRow=m.otp?`<div style="margin-top:.4rem"><button class="btn" type="button" onclick='copyText(${JSON.stringify(m.otp)})'>Copy ${esc(m.otp)}</button></div>`:'';
+      return `<div class="live-item">
+        <div class="meta"><b style="color:var(--text)">${esc(m.sender||'SMS')}</b> · ${esc(m.number)} · ${esc(m.time||'')} · <span style="font-family:monospace">${esc((m.device_id||'').slice(0,12))}</span></div>
+        <div class="body">${body}</div>${otpRow}
+        <div class="btn-row"><button class="btn danger" type="button" onclick='delMsg(${JSON.stringify(m.fb)},${JSON.stringify(m.device_id)},${JSON.stringify(m.key)})'>Delete SMS</button></div>
+      </div>`;
+    }).join('');
+  }
+}
+async function pull(){
+  try{
+    const r=await fetch('/api/state');
+    if(r.status===401){location.href='/login';return}
+    STATE=await r.json(); render();
+  }catch(e){}
+}
+async function refreshNow(){await fetch('/api/refresh',{method:'POST'});await pull()}
+async function openDevice(id,fb,title){
+  document.getElementById('sheet-title').textContent=title||id;
+  document.getElementById('sheet-sub').textContent='Android ID: '+id;
+  document.getElementById('sheet-msgs').innerHTML='<div class="empty">Loading…</div>';
+  document.getElementById('msg-modal').classList.add('open');
+  const r=await fetch('/api/device/'+encodeURIComponent(id)+'/messages?fb='+encodeURIComponent(fb));
+  const d=await r.json();
+  if(!d.ok){document.getElementById('sheet-msgs').innerHTML='<div class="errbox">'+esc(d.error)+'</div>';return}
+  const nums=(d.numbers||[]).map(n=>esc(n)).join(', ')||'—';
+  document.getElementById('sheet-sub').textContent='Numbers: '+nums+' · Android ID: '+id;
+  if(!d.messages.length){document.getElementById('sheet-msgs').innerHTML='<div class="empty">No messages</div>';return}
+  document.getElementById('sheet-msgs').innerHTML=d.messages.map(m=>{
+    let body=highlightOtp(m.body,m.otp);
+    return `<div style="border-bottom:1px solid rgba(34,197,94,.1);padding:.65rem 0">
+      <div class="meta">${esc(m.sender)} · ${esc(m.time||'')}</div>
+      <div class="body">${body}</div>
+      ${m.otp?`<button class="btn" type="button" style="margin-top:.35rem" onclick='copyText(${JSON.stringify(m.otp)})'>Copy OTP</button>`:''}
+      <button class="btn danger" type="button" style="margin-top:.35rem" onclick='delMsg(${JSON.stringify(fb)},${JSON.stringify(id)},${JSON.stringify(m.key)})'>Delete</button>
+    </div>`;
+  }).join('');
+}
+function closeModal(){document.getElementById('msg-modal').classList.remove('open')}
+function openSettings(){document.getElementById('cfg-modal').classList.add('open');loadFbList()}
+function closeCfg(){document.getElementById('cfg-modal').classList.remove('open')}
+function copyText(t){navigator.clipboard.writeText(t||'')}
+async function delDevice(id,fb){
+  if(!confirm('Delete device '+id+' and its messages?'))return;
+  const r=await fetch('/api/device/'+encodeURIComponent(id)+'?fb='+encodeURIComponent(fb),{method:'DELETE'});
+  const d=await r.json();
+  if(!d.ok) alert(d.error||'fail');
+  await refreshNow();
+}
+async function delMsg(fb,did,key){
+  if(!confirm('Delete this SMS?'))return;
+  const r=await fetch('/api/message',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({fb,device_id:did,key})});
+  const d=await r.json();
+  if(!d.ok) alert(d.error||'fail');
+  await refreshNow();
+}
+async function loadFbList(){
+  const r=await fetch('/api/firebases'); const d=await r.json();
+  const box=document.getElementById('fb-list');
+  if(!d.firebases||!d.firebases.length){box.innerHTML='<div class="empty">No Firebase yet</div>';return}
+  box.innerHTML=d.firebases.map(f=>`<div class="device" style="cursor:default">
+    <div style="font-size:.8rem;word-break:break-all">${esc(f.url)}</div>
+    <div class="tags"><span class="tag muted">${f.has_secret?'secret set':'no secret'}</span>
+    <button class="btn danger" type="button" onclick='delFb(${JSON.stringify(f.url)})'>Remove</button></div>
+  </div>`).join('');
+}
+async function addFb(){
+  const url=document.getElementById('fb-url').value.trim();
+  const secret=document.getElementById('fb-secret').value.trim();
+  const label=document.getElementById('fb-label').value.trim();
+  if(!url){alert('URL required');return}
+  const r=await fetch('/api/firebases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,secret,label})});
+  const d=await r.json(); if(!d.ok){alert(d.error);return}
+  document.getElementById('fb-url').value='';document.getElementById('fb-secret').value='';document.getElementById('fb-label').value='';
+  loadFbList(); setTimeout(refreshNow,400);
+}
+async function checkFb(){
+  const url=document.getElementById('fb-url').value.trim();
+  const secret=document.getElementById('fb-secret').value.trim();
+  const box=document.getElementById('check-result');
+  box.innerHTML='Checking…';
+  const r=await fetch('/api/fb_check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,secret})});
+  const d=await r.json();
+  if(!d.ok){box.innerHTML='<div class="errbox">'+esc(d.error)+'</div>';return}
+  box.innerHTML=`<div class="fb-chip"><b style="color:var(--green)">LIVE OK</b> · ${d.devices} devices · sample number: <b>${esc(d.sample_number||'—')}</b> · Android ID: <code>${esc(d.sample_android_id||'')}</code></div>`;
+}
+async function delFb(url){
+  await fetch('/api/firebases',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+  loadFbList(); setTimeout(refreshNow,400);
+}
+pull(); setInterval(pull, 5000);
+</script>
+</body>
+</html>
